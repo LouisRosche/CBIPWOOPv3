@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C-BIP+ Daily Growth Tracker v2.0</title>
+    <style>
+        @page {
+            size: letter;
+            margin: 0.4in;
+        }
+        
+        @media print {
+            body { margin: 0; padding: 0; }
+            .page-break { page-break-after: always; }
+            .no-print { display: none; }
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            font-size: 9pt;
+            line-height: 1.25;
+            color: #000;
+            background: #fff;
+            max-width: 8.5in;
+            margin: 0 auto;
+            padding: 0.4in;
+        }
+        
+        .registration-marks {
+            position: relative;
+            height: 0;
+        }
+        
+        .reg-mark {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border-radius: 50%;
+        }
+        
+        .reg-mark.tl { top: -25px; left: -25px; }
+        .reg-mark.tr { top: -25px; right: -25px; }
+        .reg-mark.bl { bottom: -25px; left: -25px; }
+        .reg-mark.br { bottom: -25px; right: -25px; }
+        
+        .form-header {
+            border: 3px solid #000;
+            padding: 8px;
+            margin-bottom: 10px;
+            background: #f0f0f0;
+        }
+        
+        .form-id {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 13pt;
+        }
+        
+        .version-info {
+            font-size: 7pt;
+            color: #333;
+            margin-top: 2px;
+        }
+        
+        .barcode-area {
+            height: 28px;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            font-size: 8pt;
+            background: #fff;
+            margin-top: 4px;
+        }
+        
+        .qr-placeholder {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6pt;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        .confidentiality-notice {
+            background: #fff3cd;
+            border: 2px solid #856404;
+            padding: 5px;
+            margin-bottom: 8px;
+            font-size: 7pt;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .field-group {
+            margin-bottom: 8px;
+            page-break-inside: avoid;
+        }
+        
+        .field-label {
+            font-weight: bold;
+            font-size: 8pt;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+        
+        .write-in-field {
+            border: 2px solid #000;
+            height: 22px;
+            width: 100%;
+            background: #fff;
+            position: relative;
+        }
+        
+        .write-in-field::before {
+            content: attr(data-field-id);
+            position: absolute;
+            left: 2px;
+            top: 1px;
+            font-size: 6pt;
+            color: #999;
+        }
+        
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .bubble-group {
+            display: flex;
+            gap: 12px;
+            margin: 4px 0;
+            flex-wrap: wrap;
+        }
+        
+        .bubble-option {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .bubble {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid #000;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .bubble::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 7px;
+            height: 7px;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+        }
+        
+        .checkbox {
+            width: 14px;
+            height: 14px;
+            border: 2.5px solid #000;
+            display: inline-block;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .section {
+            border: 2px solid #000;
+            margin-bottom: 10px;
+            page-break-inside: avoid;
+        }
+        
+        .section-header {
+            background: #000;
+            color: #fff;
+            padding: 4px 8px;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+        
+        .section-content {
+            padding: 8px;
+        }
+        
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 6px 0;
+        }
+        
+        .score-table th {
+            background: #d0d0d0;
+            border: 2px solid #000;
+            padding: 3px;
+            font-size: 7.5pt;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .score-table td {
+            border: 1px solid #000;
+            padding: 3px;
+            text-align: center;
+            height: 28px;
+        }
+        
+        .score-bubbles {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .score-bubble {
+            width: 17px;
+            height: 17px;
+            border: 2.5px solid #000;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9pt;
+            font-weight: bold;
+        }
+        
+        .lined-area {
+            border: 2px solid #000;
+            min-height: 50px;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 18px,
+                #ccc 18px,
+                #ccc 19px
+            );
+            padding: 4px;
+        }
+        
+        .small-lined-area {
+            min-height: 35px;
+        }
+        
+        .scale-legend {
+            display: flex;
+            justify-content: space-between;
+            border: 2px solid #000;
+            background: #f5f5f5;
+            padding: 5px;
+            margin: 6px 0;
+            font-size: 7.5pt;
+        }
+        
+        .scale-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .scale-number {
+            display: block;
+            font-size: 13pt;
+            font-weight: bold;
+        }
+        
+        .scale-desc {
+            display: block;
+            font-size: 6.5pt;
+            line-height: 1.2;
+        }
+        
+        .page-footer {
+            margin-top: 8px;
+            padding-top: 4px;
+            border-top: 2px solid #000;
+            display: flex;
+            justify-content: space-between;
+            font-size: 7pt;
+        }
+        
+        .woop-box {
+            border: 2px solid #000;
+            padding: 5px;
+            margin-bottom: 6px;
+            background: #fafafa;
+        }
+        
+        .woop-label {
+            font-weight: bold;
+            font-size: 8.5pt;
+            margin-bottom: 2px;
+            display: block;
+        }
+        
+        .if-then-box {
+            border: 3px solid #000;
+            padding: 6px;
+            margin: 6px 0;
+            background: #fff;
+        }
+        
+        .if-then-label {
+            font-weight: bold;
+            font-size: 9pt;
+            display: inline-block;
+            width: 38px;
+        }
+        
+        .help-text {
+            font-size: 6.5pt;
+            color: #333;
+            font-style: italic;
+        }
+        
+        .instruction-box {
+            background: #e7f3ff;
+            border: 2px solid #004085;
+            padding: 5px;
+            margin: 6px 0;
+            font-size: 7pt;
+        }
+        
+        .consent-box {
+            border: 3px double #000;
+            padding: 6px;
+            margin: 8px 0;
+            font-size: 7pt;
+            background: #fffbf0;
+        }
+        
+        .privacy-note {
+            font-size: 6.5pt;
+            color: #666;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        
+        .week-indicator {
+            display: inline-flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+        
+        .accessibility-note {
+            font-size: 7pt;
+            padding: 4px;
+            border: 1px solid #666;
+            background: #f9f9f9;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- PAGE 1: GOAL SETTING & DAILY TRACKING -->
+    <div class="registration-marks">
+        <div class="reg-mark tl"></div>
+        <div class="reg-mark tr"></div>
+    </div>
+    
+    <div class="form-header">
+        <div class="form-id">
+            <span>C-BIP+ DAILY GROWTH TRACKER</span>
+            <div class="qr-placeholder">QR CODE<br>Tutorial Video</div>
+            <span style="font-size: 9pt;">PAGE 1 of 2</span>
+        </div>
+        <div class="version-info">Form Version 2.0 | Revised October 2025 | For questions contact: [Coordinator Name] [Email] [Phone]</div>
+        <div class="barcode-area">
+            |||| | || ||| | ||| || |   FORM-ID: CBIP-DGT-P1-V2.0   || ||| | ||| || ||||
+        </div>
+    </div>
+    
+    <div class="confidentiality-notice">
+        ⚠ CONFIDENTIAL EDUCATIONAL RECORD - Protected under FERPA
+    </div>
+    
+    <div class="accessibility-note">
+        <strong>Accessibility:</strong> If you need this form in a different format (large print, digital fillable, audio, translated), please ask your teacher or contact the office.
+    </div>
+    
+    <!-- Student Information -->
+    <div class="section">
+        <div class="section-header">STUDENT INFORMATION (Print clearly in UPPERCASE)</div>
+        <div class="section-content">
+            <div class="field-grid">
+                <div class="field-group">
+                    <div class="field-label">Student Name:</div>
+                    <div class="write-in-field" data-field-id="A01"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Date (MM/DD/YYYY):</div>
+                    <div class="write-in-field" data-field-id="A02"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Student ID:</div>
+                    <div class="write-in-field" data-field-id="A03"></div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 6px;">
+                <div class="field-group">
+                    <div class="field-label">Day of Week:</div>
+                    <div class="bubble-group">
+                        <div class="bubble-option"><span class="bubble"></span> MON</div>
+                        <div class="bubble-option"><span class="bubble"></span> TUE</div>
+                        <div class="bubble-option"><span class="bubble"></span> WED</div>
+                        <div class="bubble-option"><span class="bubble"></span> THU</div>
+                        <div class="bubble-option"><span class="bubble"></span> FRI</div>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Week # of Goal:</div>
+                    <div class="write-in-field" data-field-id="A04"></div>
+                    <div class="help-text">1-6 typical</div>
+                </div>
+            </div>
+            <div class="field-group" style="margin-top: 6px;">
+                <div class="field-label">Is this your first time using this form?</div>
+                <div class="bubble-group">
+                    <div class="bubble-option"><span class="checkbox"></span> Yes, this is my first time</div>
+                    <div class="bubble-option"><span class="checkbox"></span> No, I've used this before</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- WOOP Planning -->
+    <div class="section">
+        <div class="section-header">MY WOOP SUCCESS PLAN (Complete at start of new 2-3 week goal cycle)</div>
+        <div class="section-content">
+            <div class="woop-box">
+                <span class="woop-label">W - WISH (My Skill Goal):</span>
+                <span class="help-text">What skill would make school feel better for you? Choose together with teacher.</span>
+                <div class="lined-area small-lined-area" style="margin-top: 2px;"></div>
+            </div>
+            
+            <div class="woop-box">
+                <span class="woop-label">O - OBSTACLE (What Inside Me Makes This Hard):</span>
+                <span class="help-text">Be honest - this helps! (feelings, impulses, habits, physical sensations)</span>
+                <div class="lined-area small-lined-area" style="margin-top: 2px;"></div>
+            </div>
+            
+            <div class="if-then-box">
+                <div style="font-weight: bold; margin-bottom: 4px; font-size: 9pt;">P - MY IF-THEN PLAN (Secret Weapon):</div>
+                <div class="help-text" style="margin-bottom: 4px;">This must be TINY and SPECIFIC - something you can do in 5 seconds</div>
+                <div style="margin-bottom: 4px;">
+                    <span class="if-then-label">IF</span>
+                    <span class="help-text">I notice [my obstacle appearing]...</span>
+                </div>
+                <div class="write-in-field" data-field-id="B01" style="margin-bottom: 4px;"></div>
+                <div style="margin-bottom: 4px;">
+                    <span class="if-then-label">THEN</span>
+                    <span class="help-text">I will [one specific action]...</span>
+                </div>
+                <div class="write-in-field" data-field-id="B02"></div>
+            </div>
+            
+            <div class="privacy-note">
+                Note: Your WOOP plan is private. Only you and your support teacher(s) will see this unless you choose to share.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Score Scale Legend -->
+    <div class="scale-legend">
+        <div class="scale-item">
+            <span class="scale-number">4</span>
+            <span class="scale-desc">MASTERY<br>Immediately,<br>independently</span>
+        </div>
+        <div class="scale-item">
+            <span class="scale-number">3</span>
+            <span class="scale-desc">GROWING<br>Independently<br>(small delay)</span>
+        </div>
+        <div class="scale-item">
+            <span class="scale-number">2</span>
+            <span class="scale-desc">BUILDING<br>After 1<br>reminder</span>
+        </div>
+        <div class="scale-item">
+            <span class="scale-number">1</span>
+            <span class="scale-desc">BEGINNING<br>After 2<br>reminders</span>
+        </div>
+        <div class="scale-item">
+            <span class="scale-number">0</span>
+            <span class="scale-desc">NOT YET<br>3+ reminders<br>(OK! Tomorrow is new)</span>
+        </div>
+    </div>
+    
+    <!-- Daily Score Tracking -->
+    <div class="section">
+        <div class="section-header">TODAY'S CLASS-BY-CLASS PRACTICE</div>
+        <div class="section-content">
+            <div class="instruction-box">
+                <strong>INSTRUCTIONS FOR FILLING:</strong><br>
+                • Use dark pen (#2 pencil OK) • Fill ONE bubble COMPLETELY in each score column<br>
+                • Check ONE box for "Used Plan?" (Y=Yes, N=No, NA=No obstacle appeared today)<br>
+                • Brief notes help track patterns • Both you and teacher score independently, then discuss
+            </div>
+            
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th style="width: 6%;">PER</th>
+                        <th style="width: 15%;">CLASS/SUBJECT</th>
+                        <th style="width: 22%;">MY SCORE</th>
+                        <th style="width: 22%;">TEACHER SCORE</th>
+                        <th style="width: 13%;">USED<br>PLAN?</th>
+                        <th style="width: 22%;">BRIEF NOTES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>5</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>6</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>7</strong></td>
+                        <td style="border: 2px solid #000; background: #fff;"></td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="score-bubbles">
+                                <span class="score-bubble">0</span>
+                                <span class="score-bubble">1</span>
+                                <span class="score-bubble">2</span>
+                                <span class="score-bubble">3</span>
+                                <span class="score-bubble">4</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 3px; justify-content: center; font-size: 7pt;">
+                                <div><span class="checkbox"></span>Y</div>
+                                <div><span class="checkbox"></span>N</div>
+                                <div><span class="checkbox"></span>NA</div>
+                            </div>
+                        </td>
+                        <td style="font-size: 6.5pt;"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="page-footer">
+        <span>Student: _______________________</span>
+        <span>Date: __________</span>
+        <span>Week #: ____</span>
+        <span style="font-weight: bold;">PAGE 1/2</span>
+    </div>
+    
+    <div class="registration-marks">
+        <div class="reg-mark bl"></div>
+        <div class="reg-mark br"></div>
+    </div>
+    
+    <!-- PAGE BREAK -->
+    <div class="page-break"></div>
+    
+    <!-- PAGE 2: REFLECTION & PLANNING -->
+    <div class="registration-marks">
+        <div class="reg-mark tl"></div>
+        <div class="reg-mark tr"></div>
+    </div>
+    
+    <div class="form-header">
+        <div class="form-id">
+            <span>C-BIP+ DAILY GROWTH TRACKER</span>
+            <div class="qr-placeholder">QR CODE<br>Resources</div>
+            <span style="font-size: 9pt;">PAGE 2 of 2</span>
+        </div>
+        <div class="version-info">Form Version 2.0 | Revised October 2025 | Skill-Building Tool (Not Disciplinary)</div>
+        <div class="barcode-area">
+            |||| | || ||| | ||| || |   FORM-ID: CBIP-DGT-P2-V2.0   || ||| | ||| || ||||
+        </div>
+    </div>
+    
+    <div class="confidentiality-notice">
+        ⚠ CONFIDENTIAL EDUCATIONAL RECORD - Protected under FERPA
+    </div>
+    
+    <!-- Quick ID Fields -->
+    <div class="section">
+        <div class="section-content" style="padding: 4px 8px;">
+            <div class="field-grid">
+                <div class="field-group">
+                    <div class="field-label">Student Name:</div>
+                    <div class="write-in-field" data-field-id="C01"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Date:</div>
+                    <div class="write-in-field" data-field-id="C02"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Student ID:</div>
+                    <div class="write-in-field" data-field-id="C03"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Daily Summary -->
+    <div class="section">
+        <div class="section-header">TODAY'S SUMMARY (Calculate together)</div>
+        <div class="section-content">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                <div style="border: 2px solid #000; padding: 5px; text-align: center;">
+                    <div style="font-size: 7.5pt; font-weight: bold;">MY AVERAGE</div>
+                    <div class="write-in-field" data-field-id="D01" style="margin-top: 3px; height: 26px;"></div>
+                </div>
+                <div style="border: 2px solid #000; padding: 5px; text-align: center;">
+                    <div style="font-size: 7.5pt; font-weight: bold;">TEACHER AVERAGE</div>
+                    <div class="write-in-field" data-field-id="D02" style="margin-top: 3px; height: 26px;"></div>
+                </div>
+                <div style="border: 2px solid #000; padding: 5px; text-align: center;">
+                    <div style="font-size: 7.5pt; font-weight: bold;">TIMES USED PLAN</div>
+                    <div class="write-in-field" data-field-id="D03" style="margin-top: 3px; height: 26px;"></div>
+                </div>
+            </div>
+            <div class="help-text" style="margin-top: 4px;">Score differences aren't failures - they're conversation starters! Discuss why you see things differently.</div>
+        </div>
+    </div>
+    
+    <!-- End of Day Reflection -->
+    <div class="section">
+        <div class="section-header">END-OF-DAY REFLECTION (Complete with teacher - 3-5 minutes)</div>
+        <div class="section-content">
+            <div class="field-group">
+                <div class="field-label">Today felt:</div>
+                <div class="bubble-group">
+                    <div class="bubble-option"><span class="bubble"></span> Really Hard</div>
+                    <div class="bubble-option"><span class="bubble"></span> Challenging</div>
+                    <div class="bubble-option"><span class="bubble"></span> Manageable</div>
+                    <div class="bubble-option"><span class="bubble"></span> Pretty Good</div>
+                    <div class="bubble-option"><span class="bubble"></span> Great</div>
+                </div>
+            </div>
+            
+            <div class="field-group">
+                <div class="field-label">My IF-THEN plan:</div>
+                <div class="bubble-group">
+                    <div class="bubble-option"><span class="bubble"></span> Didn't need</div>
+                    <div class="bubble-option"><span class="bubble"></span> Forgot it</div>
+                    <div class="bubble-option"><span class="bubble"></span> Remembered, didn't use</div>
+                    <div class="bubble-option"><span class="bubble"></span> Used with effort</div>
+                    <div class="bubble-option"><span class="bubble"></span> Automatic!</div>
+                </div>
+            </div>
+            
+            <div class="field-group">
+                <div class="field-label">My biggest win today (any size counts!):</div>
+                <div class="lined-area small-lined-area"></div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div class="field-group">
+                    <div class="field-label">When I struggled most:</div>
+                    <div class="lined-area small-lined-area"></div>
+                </div>
+                
+                <div class="field-group">
+                    <div class="field-label">When I succeeded most:</div>
+                    <div class="lined-area small-lined-area"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tomorrow's Planning -->
+    <div class="section">
+        <div class="section-header">TOMORROW'S PLAN</div>
+        <div class="section-content">
+            <div class="field-group">
+                <div class="field-label">Tomorrow I will try ONE specific thing:</div>
+                <div class="lined-area small-lined-area"></div>
+            </div>
+            
+            <div class="field-group">
+                <div class="field-label">Support I need (from teacher, peer, family, or myself):</div>
+                <div class="lined-area small-lined-area"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Teacher Partnership -->
+    <div class="section">
+        <div class="section-header">TEACHER PARTNERSHIP (Teacher completes)</div>
+        <div class="section-content">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                <div class="field-group">
+                    <div class="field-label">Teacher Name:</div>
+                    <div class="write-in-field" data-field-id="E01"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Check-in Time:</div>
+                    <div class="write-in-field" data-field-id="E02"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Teacher Initials:</div>
+                    <div class="write-in-field" data-field-id="E03"></div>
+                </div>
+            </div>
+            
+            <div class="field-group">
+                <div class="field-label">Specific strength I observed today:</div>
+                <div class="lined-area small-lined-area"></div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                <div class="field-group">
+                    <div class="field-label">Plan adjustment needed? (if any)</div>
+                    <div class="lined-area small-lined-area"></div>
+                </div>
+                <div class="field-group">
+                    <div class="field-label">Progress indicator:</div>
+                    <div class="bubble-group" style="flex-direction: column; gap: 4px;">
+                        <div class="bubble-option"><span class="checkbox"></span> On track</div>
+                        <div class="bubble-option"><span class="checkbox"></span> Needs support</div>
+                        <div class="bubble-option"><span class="checkbox"></span> Ready for next level</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Student Consent & Rights -->
+    <div class="consent-box">
+        <div style="font-weight: bold; margin-bottom: 3px;">STUDENT PARTICIPATION RIGHTS:</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 6.5pt;">
+            <div>✓ I understand this is for skill-building, not discipline</div>
+            <div>✓ I know I can discuss concerns with my teacher</div>
+            <div>✓ I helped choose my goal & plan</div>
+            <div>✓ I get a fresh start every day</div>
+            <div>✓ My growth is celebrated, not perfection</div>
+            <div>✓ I can request plan changes if it's not working</div>
+        </div>
+        <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 7pt;">Student Signature (if comfortable):</span>
+            <div style="border-bottom: 2px solid #000; width: 50%;"></div>
+        </div>
+    </div>
+    
+    <!-- Family Connection -->
+    <div class="section">
+        <div class="section-header">FAMILY BRIDGE (Optional - If sent home)</div>
+        <div class="section-content">
+            <div class="field-group">
+                <div class="field-label">Parent/Guardian Signature & Date:</div>
+                <div class="write-in-field" data-field-id="F01"></div>
+            </div>
+            <div class="help-text">Note to families: Focus on celebrating effort and growth, not scores. Ask "What did you try today?" instead of "What did you score?"</div>
+        </div>
+    </div>
+    
+    <div class="page-footer">
+        <span>Student: _______________________</span>
+        <span>Date: __________</span>
+        <span style="font-size: 6.5pt;">Data will be securely stored and destroyed per district policy</span>
+        <span style="font-weight: bold;">PAGE 2/2</span>
+    </div>
+    
+    <div class="registration-marks">
+        <div class="reg-mark bl"></div>
+        <div class="reg-mark br"></div>
+    </div>
+</body>
+</html>
